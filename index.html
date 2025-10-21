@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>יצירת דף אינסטגרם לדמות תנ"כית</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Assistant -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- html2canvas for downloading the profile -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+        }
+        /* Custom styles for the activity */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s;
+            height: 100%;
+        }
+        .screen.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom radio button style */
+        .character-label {
+            transition: all 0.2s ease-in-out;
+        }
+        .character-label:has(input:checked) {
+            background-color: #fef3c7; /* amber-100 */
+            border-color: #f59e0b; /* amber-500 */
+            color: #b45309; /* amber-700 */
+            font-weight: 600;
+        }
+        /* Simple header for navigation */
+        .app-header {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e5e7eb; /* gray-200 */
+        }
+        .app-header-title {
+            font-weight: 700;
+            font-size: 1.25rem;
+            text-align: center;
+            flex-grow: 1;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #f59e0b; /* amber-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div id="mobile-frame" class="w-full max-w-md mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden h-[90vh] flex flex-col">
+        <!-- Main Content Area -->
+        <main id="app-container" class="flex-grow overflow-y-auto">
+
+            <!-- Screen 1: Splash -->
+            <div id="screen-splash" class="screen active flex-col justify-center items-center text-center p-8">
+                <div class="mb-8">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 mx-auto text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M15 21v-1a6 6 0 00-5.197-5.977M15 21H9" />
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-4">ברוכים הבאים!</h1>
+                <h2 class="text-xl text-gray-700 mb-6">יוצרים דף אינסטגרם לדמות תנ"כית</h2>
+                <p class="text-gray-600 mb-10">בפעילות הזו תיצרו פרופיל אינסטגרם עבור דמות מהתנ"ך, כולל שם משתמש, תמונת פרופיל, תיאור עצמי ושלושה פוסטים.</p>
+                <button onclick="navigate('screen-character')" class="w-full bg-amber-500 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-amber-600 transition-transform transform hover:scale-105">
+                    התחל
+                </button>
+            </div>
+
+            <!-- Screen 2: Character Selection -->
+            <div id="screen-character" class="screen flex-col">
+                <div class="app-header">
+                     <div class="w-8"></div> <!-- Spacer -->
+                     <h2 class="app-header-title">בחירת דמות</h2>
+                     <button class="back-btn w-8" onclick="navigate('screen-splash')">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                     </button>
+                </div>
+                <div class="p-6 flex-grow flex flex-col justify-center">
+                    <div id="character-list" class="flex justify-center gap-2 mb-6">
+                        <!-- Characters will be populated by JS -->
+                    </div>
+                     <div class="mt-4">
+                        <label for="other-character-input" class="block text-sm font-medium text-gray-700 mb-1">או דמות אחרת:</label>
+                        <input type="text" id="other-character-input" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500" placeholder="לדוגמה: יונה הנביא">
+                    </div>
+                    <div class="flex-grow"></div>
+                    <button onclick="selectCharacter()" class="w-full mt-6 bg-amber-500 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-amber-600">
+                        המשך
+                    </button>
+                </div>
+            </div>
+
+            <!-- Screen 3: Create Profile -->
+            <div id="screen-profile" class="screen flex-col">
+                 <div class="app-header">
+                     <div class="w-8"></div> <!-- Spacer -->
+                     <h2 class="app-header-title">יצירת פרופיל</h2>
+                     <button class="back-btn w-8" onclick="navigate('screen-character')">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                     </button>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <div class="flex flex-col items-center mb-6">
+                        <div id="profile-pic-preview-container" class="relative">
+                            <img id="profile-pic-preview" src="https://placehold.co/100x100/e2e8f0/cbd5e1?text=?" alt="תמונת פרופיל" class="w-24 h-24 rounded-full object-cover border-2 border-gray-300">
+                            <button onclick="openImagePicker('profilePic')" class="absolute bottom-0 right-0 bg-amber-500 text-white rounded-full p-1.5 shadow-md">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" /></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">שם משתמש (באנגלית)</label>
+                        <input type="text" id="username" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500" placeholder="למשל: Hannah_heart">
+                    </div>
+
+                    <div class="mb-4 flex-grow flex flex-col">
+                        <label for="bio" class="block text-sm font-medium text-gray-700 mb-1">תיאור עצמי (Bio)</label>
+                        <textarea id="bio" rows="4" maxlength="140" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500 flex-grow" placeholder="שתי שורות שמתארות מי היא הדמות, מה חשוב לה, במה היא מאמינה או מה עברה בחייה."></textarea>
+                        <div id="bio-char-count" class="text-xs text-gray-500 text-left mt-1">0/140</div>
+                    </div>
+
+                    <button onclick="saveProfile()" class="w-full mt-4 bg-amber-500 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-amber-600">
+                        המשך ליצירת פוסטים
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Screen 4: Create Posts -->
+            <div id="screen-posts" class="screen flex-col">
+                 <div class="app-header">
+                     <div class="w-8"></div> <!-- Spacer -->
+                     <h2 id="post-title" class="app-header-title">יצירת פוסט 1 מתוך 3</h2>
+                     <button class="back-btn w-8" onclick="navigate('screen-profile')">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                     </button>
+                </div>
+                <div class="p-6 flex-grow flex flex-col overflow-y-auto">
+                    <p id="post-instructions" class="text-center text-gray-600 mb-6"></p>
+                    
+                    <div class="flex flex-col items-center mb-4">
+                         <button onclick="openImagePicker('postImage')" class="w-full h-48 bg-gray-100 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-200">
+                            <img id="post-image-preview" src="" class="hidden w-full h-full object-cover rounded-lg">
+                            <div id="post-image-placeholder" class="text-center">
+                               <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                               <span class="mt-2 block">בחר/י תמונה</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="space-y-3 flex-grow flex flex-col">
+                        <textarea id="post-caption" class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" rows="3" placeholder="מה הדמות רוצה לספר או לשתף בנוגע לאותו אירוע?"></textarea>
+                        <input type="text" id="post-location" class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" placeholder="מיקום: תייגו את המקום בו התרחש האירוע">
+                        <input type="text" id="post-hashtags" class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" placeholder="לפחות 2 האשטגים (למשל: #תפילה_בלב #נביא_ילד)">
+                        <textarea id="post-comment" class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500" rows="2" placeholder="תגובה: כתבו תגובה של דמות תנכית אחרת לפוסט"></textarea>
+                    </div>
+
+                    <button id="post-button" onclick="savePost()" class="w-full mt-4 bg-amber-500 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-amber-600">
+                        הפוסט הבא
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Screen 5: Final Display -->
+            <div id="screen-display" class="screen flex-col bg-white">
+                <div id="final-profile-capture" class="flex-grow overflow-y-auto bg-white">
+                    <!-- Profile Header -->
+                    <div class="p-4 border-b border-gray-200 sticky top-0 bg-white z-10">
+                        <div class="flex items-center">
+                            <img id="final-profile-pic" src="" class="w-20 h-20 rounded-full object-cover mr-6">
+                            <div class="flex-grow">
+                                <h2 id="final-username" class="text-xl font-bold text-gray-800"></h2>
+                                <div class="flex space-x-4 rtl:space-x-reverse text-center mt-2 text-sm">
+                                    <div><span class="font-bold">3</span><br><span class="text-gray-500">פוסטים</span></div>
+                                    <div><span class="font-bold">10M</span><br><span class="text-gray-500">עוקבים</span></div>
+                                    <div><span class="font-bold">1</span><br><span class="text-gray-500">נעקבים</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p id="final-bio" class="text-sm text-gray-700 mt-3 whitespace-pre-wrap"></p>
+                    </div>
+                    <!-- Posts Feed -->
+                    <div id="final-posts-feed" class="flex flex-col">
+                       <!-- Posts will be populated by JS -->
+                    </div>
+                </div>
+                 <div class="p-4 bg-gray-50 border-t border-gray-200 grid grid-cols-3 gap-2">
+                    <button onclick="navigate('screen-profile')" class="text-sm bg-gray-200 text-gray-700 font-semibold py-2 px-3 rounded-lg hover:bg-gray-300">עריכה</button>
+                    <button onclick="downloadProfile()" class="text-sm bg-amber-500 text-white font-semibold py-2 px-3 rounded-lg hover:bg-amber-600">הורדה כתמונה</button>
+                    <button onclick="startOver()" class="text-sm bg-red-500 text-white font-semibold py-2 px-3 rounded-lg hover:bg-red-600">התחל מחדש</button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Image Picker Modal -->
+        <div id="image-picker-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 hidden justify-center items-center">
+            <div class="bg-white rounded-2xl w-11/12 max-w-sm p-6 flex flex-col gap-4">
+                <h3 class="text-xl font-bold text-center text-gray-800">בחירת תמונה</h3>
+                <label for="image-upload" class="w-full text-center block bg-emerald-500 text-white font-bold py-3 px-4 rounded-lg cursor-pointer hover:bg-emerald-600 transition-colors shadow-md">
+                    העלאת תמונה מהמחשב
+                </label>
+                <input type="file" id="image-upload" class="hidden" accept="image/*">
+                <button onclick="closeImagePicker()" class="w-full bg-gray-200 text-gray-700 font-bold py-3 px-4 rounded-lg hover:bg-gray-300">סגירה</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA & STATE MANAGEMENT ---
+        const appState = {
+            character: '',
+            profilePic: '',
+            username: '',
+            bio: '',
+            posts: [],
+            currentPostIndex: 0,
+            imagePickerTarget: null // 'profilePic' or 'postImage'
+        };
+
+        const characters = ["חנה", "עלי", "שמואל"];
+        
+        const postInstructions = [
+            "פוסט 1: אירוע מחיי הדמות לפני הסיפור המרכזי (למשל, ילדות, אירוע מכונן מוקדם).",
+            "פוסט 2: אירוע מרכזי וחשוב בחיי הדמות כפי שהוא מופיע בתנ\"ך.",
+            "פוסט 3: אירוע מסוף חייה של הדמות, או מחשבות על העתיד ומורשתה."
+        ];
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            populateCharacterList();
+            document.getElementById('bio').addEventListener('input', updateCharCount);
+            document.getElementById('image-upload').addEventListener('change', handleImageUpload);
+        });
+
+        function populateCharacterList() {
+            const listContainer = document.getElementById('character-list');
+            characters.forEach(char => {
+                const div = document.createElement('div');
+                div.classList.add('flex-1');
+                div.innerHTML = `
+                    <label for="char-${char}" class="character-label block w-full p-3 border-2 border-gray-200 rounded-lg cursor-pointer text-center text-gray-700 hover:bg-amber-50">
+                        <input type="radio" name="character" value="${char}" id="char-${char}" class="hidden">
+                        ${char}
+                    </label>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+        
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    selectImage(e.target.result);
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // --- NAVIGATION ---
+        function navigate(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // --- STEP LOGIC ---
+        function selectCharacter() {
+            const selectedCharRadio = document.querySelector('input[name="character"]:checked');
+            const otherCharInput = document.getElementById('other-character-input');
+            let character = '';
+
+            if (selectedCharRadio) {
+                character = selectedCharRadio.value;
+            } else if (otherCharInput.value.trim() !== '') {
+                character = otherCharInput.value.trim();
+            }
+
+            if (character) {
+                appState.character = character;
+                let suggestedUsername = '';
+                switch(character) {
+                    case 'חנה': suggestedUsername = 'Hannahs_Prayer'; break;
+                    case 'עלי': suggestedUsername = 'Eli_Kohen_Gadol'; break;
+                    case 'שמואל': suggestedUsername = 'Shmuel_HaNavi'; break;
+                    default: suggestedUsername = character.replace(/ /g, '_').replace(/"/g, '');
+                }
+                document.getElementById('username').value = suggestedUsername;
+                navigate('screen-profile');
+            } else {
+                alert('יש לבחור דמות או להזין דמות אחרת.');
+            }
+        }
+
+        function saveProfile() {
+            const username = document.getElementById('username').value.trim();
+            const bio = document.getElementById('bio').value.trim();
+
+            if (!username) { alert('יש להזין שם משתמש.'); return; }
+            if (!appState.profilePic) { alert('יש לבחור תמונת פרופיל.'); return; }
+            if (!bio) { alert('יש לכתוב תיאור עצמי (Bio).'); return; }
+
+            appState.username = username;
+            appState.bio = bio;
+            startPostCreation();
+        }
+        
+        function startPostCreation() {
+            appState.currentPostIndex = 0;
+            if(appState.posts.length === 0){ // Only reset if starting fresh, not when editing
+              setupPostScreen();
+            }
+            navigate('screen-posts');
+        }
+
+        function setupPostScreen() {
+            document.getElementById('post-title').innerText = `יצירת פוסט ${appState.currentPostIndex + 1} מתוך 3`;
+            document.getElementById('post-instructions').innerText = postInstructions[appState.currentPostIndex];
+            
+            // If editing, load existing data
+            const existingPost = appState.posts[appState.currentPostIndex];
+            document.getElementById('post-caption').value = existingPost ? existingPost.caption : '';
+            document.getElementById('post-location').value = existingPost ? existingPost.location : '';
+            document.getElementById('post-hashtags').value = existingPost ? existingPost.hashtags : '';
+            document.getElementById('post-comment').value = existingPost ? existingPost.comment : '';
+
+            const preview = document.getElementById('post-image-preview');
+            const placeholder = document.getElementById('post-image-placeholder');
+
+            if (existingPost && existingPost.image) {
+                preview.src = existingPost.image;
+                preview.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+            } else {
+                preview.src = '';
+                preview.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+            }
+
+            const postButton = document.getElementById('post-button');
+            postButton.innerText = (appState.currentPostIndex === 2) ? 'סיום והצגת הפרופיל' : 'הפוסט הבא';
+        }
+
+        function savePost() {
+            const caption = document.getElementById('post-caption').value.trim();
+            const location = document.getElementById('post-location').value.trim();
+            const hashtags = document.getElementById('post-hashtags').value.trim();
+            const comment = document.getElementById('post-comment').value.trim();
+            const image = document.getElementById('post-image-preview').src;
+
+            if (!image || image.endsWith('/')) { alert('יש לבחור תמונה לפוסט.'); return; }
+            if (!caption) { alert('יש לכתוב תיאור לפוסט.'); return; }
+            if (!comment) { alert('יש לכתוב תגובה מדמות אחרת.'); return; }
+
+            // Save or update post data
+            appState.posts[appState.currentPostIndex] = { image, caption, location, hashtags, comment };
+
+            if (appState.currentPostIndex < 2) {
+                appState.currentPostIndex++;
+                setupPostScreen();
+            } else {
+                showFinalProfile();
+            }
+        }
+        
+        function showFinalProfile() {
+            // Populate profile header
+            document.getElementById('final-profile-pic').src = appState.profilePic;
+            document.getElementById('final-username').innerText = appState.username;
+            document.getElementById('final-bio').innerText = appState.bio;
+            
+            // Populate posts feed
+            const postsFeed = document.getElementById('final-posts-feed');
+            postsFeed.innerHTML = ''; // Clear previous content
+            appState.posts.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.className = 'border-b border-gray-200';
+
+                // Sanitize HTML content
+                const escapeHTML = str => str.replace(/[&<>'"]/g, 
+                    tag => ({
+                        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+                    }[tag] || tag));
+
+                postElement.innerHTML = `
+                    <div class="p-3 flex items-center">
+                        <img src="${escapeHTML(appState.profilePic)}" class="w-8 h-8 rounded-full object-cover mr-3">
+                        <span class="font-bold text-sm">${escapeHTML(appState.username)}</span>
+                    </div>
+                    <img src="${escapeHTML(post.image)}" class="w-full object-cover">
+                    <div class="p-4 text-sm space-y-2">
+                        <p><span class="font-bold">${escapeHTML(appState.username)}</span> ${escapeHTML(post.caption)}</p>
+                        <p class="text-blue-800">${escapeHTML(post.hashtags)}</p>
+                        <div class="border-t pt-2 mt-2">
+                            <p class="text-gray-700">${escapeHTML(post.comment)}</p>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">${escapeHTML(post.location)}</p>
+                    </div>
+                `;
+                postsFeed.appendChild(postElement);
+            });
+            
+            navigate('screen-display');
+        }
+        
+        // --- UI & UTILITY FUNCTIONS ---
+        function updateCharCount() {
+            const bioText = document.getElementById('bio').value;
+            document.getElementById('bio-char-count').innerText = `${bioText.length}/140`;
+        }
+        
+        function openImagePicker(target) {
+            appState.imagePickerTarget = target;
+            document.getElementById('image-picker-modal').style.display = 'flex';
+        }
+
+        function closeImagePicker() {
+            document.getElementById('image-picker-modal').style.display = 'none';
+        }
+
+        function selectImage(src) {
+            if (appState.imagePickerTarget === 'profilePic') {
+                appState.profilePic = src;
+                document.getElementById('profile-pic-preview').src = src;
+            } else if (appState.imagePickerTarget === 'postImage') {
+                const preview = document.getElementById('post-image-preview');
+                preview.src = src;
+                preview.classList.remove('hidden');
+                document.getElementById('post-image-placeholder').classList.add('hidden');
+            }
+            closeImagePicker();
+        }
+
+        // --- FINAL SCREEN ACTIONS ---
+        function downloadProfile() {
+            const element = document.getElementById('final-profile-capture');
+            const buttonContainer = element.nextElementSibling;
+            if(buttonContainer) buttonContainer.style.display = 'none'; // Hide buttons
+
+            html2canvas(element, { useCORS: true, scale: 2, scrollY: -window.scrollY, windowWidth: element.scrollWidth, windowHeight: element.scrollHeight }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `${appState.username}_profile.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                if(buttonContainer) buttonContainer.style.display = 'grid'; // Show buttons again
+            }).catch(err => {
+                console.error("Oops, something went wrong!", err);
+                if(buttonContainer) buttonContainer.style.display = 'grid';
+            });
+        }
+        
+        function startOver() {
+            if (confirm('האם להתחיל מחדש? כל המידע הנוכחי יימחק.')) {
+                // Full reset
+                location.reload();
+            }
+        }
+
+    </script>
+</body>
+</html>
+
